@@ -19,41 +19,41 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: |
-            server/package-lock.json
-            client/package-lock.json
+            rhythm-reflection-server/package-lock.json
+            rhythm-reflection-client/package-lock.json
 
       # ---------- server (NestJS + Prisma) ----------
       - name: Server — install
-        working-directory: server
+        working-directory: rhythm-reflection-server
         run: npm ci
 
       - name: Server — prisma generate
-        working-directory: server
+        working-directory: rhythm-reflection-server
         run: npx prisma generate
 
       - name: Server — typecheck
-        working-directory: server
+        working-directory: rhythm-reflection-server
         run: npx tsc --noEmit
 
       - name: Server — tests
-        working-directory: server
+        working-directory: rhythm-reflection-server
         run: npm test -- --run
 
       - name: Server — build
-        working-directory: server
+        working-directory: rhythm-reflection-server
         run: npm run build
 
       # ---------- client (Vite) ----------
       - name: Client — install
-        working-directory: client
+        working-directory: rhythm-reflection-client
         run: npm ci
 
       - name: Client — typecheck
-        working-directory: client
+        working-directory: rhythm-reflection-client
         run: npx tsc -b
 
       - name: Client — build
-        working-directory: client
+        working-directory: rhythm-reflection-client
         run: npm run build
 
   # ---------------------------------------------------------------------

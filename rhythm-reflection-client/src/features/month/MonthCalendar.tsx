@@ -799,7 +799,7 @@ export function MonthCalendar({ month }: { month: string }) {
     ];
 
     return ranges
-      .map((p) => {
+      .map((p): WeekRibbon | null => {
         if (p.endDate < weekStart || p.startDate > weekEnd) return null;
         const startIdx = week.findIndex((c) => c.iso >= p.startDate);
         const endIdxRev = [...week].reverse().findIndex((c) => c.iso <= p.endDate);
@@ -816,9 +816,9 @@ export function MonthCalendar({ month }: { month: string }) {
           spotlightKind: 'spotlightKind' in p ? p.spotlightKind : undefined,
           draft: p.id === '__draft__',
           pointer: p.id === '__draft__' ? undefined : (p as CalendarPointer),
-        } satisfies WeekRibbon;
+        };
       })
-      .filter((r): r is WeekRibbon => Boolean(r));
+      .filter((r): r is WeekRibbon => r !== null);
   };
 
   /** Pack overlapping week ribbons into lanes so tracks stay grid-aligned. */

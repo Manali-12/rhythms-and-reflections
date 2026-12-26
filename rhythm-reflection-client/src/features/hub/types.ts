@@ -9,6 +9,8 @@ export type Task = {
   periodStart: string;
   isPriority: boolean;
   sortOrder: number;
+  dueDate?: string | null;
+  notes?: string;
 };
 
 export type DayResponse = { date: string; tasks: Task[]; carryOver: Task[] };

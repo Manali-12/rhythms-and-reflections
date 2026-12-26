@@ -187,7 +187,6 @@ export function FinancePage() {
           {tab === 'plan' && (
             <PlanningPanel
               plans={data.plans}
-              currency={currency}
               onChange={(plans) => persist({ ...data, plans }, 'Planning saved')}
             />
           )}
@@ -397,11 +396,9 @@ function SpendingPanel({
 
 function PlanningPanel({
   plans,
-  currency,
   onChange,
 }: {
   plans: FinancePlanItem[];
-  currency: string;
   onChange: (next: FinancePlanItem[]) => void;
 }) {
   const [label, setLabel] = useState('');
