@@ -1,0 +1,28 @@
+# {$DOMAIN} — e.g. rr.example.com (set in .env.production)
+# Automatic HTTPS via Let's Encrypt when DOMAIN is a real hostname.
+# For first boot with only an Elastic IP, set DOMAIN to that IP (HTTP only)
+# or use a DNS name pointed at the instance before bringing Caddy up.
+
+{$DOMAIN:localhost} {
+	encode gzip zstd
+
+	# Nest API (global prefix /api/v1) + static /uploads
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+	handle /uploads/* {
+		reverse_proxy api:4000
+	}
+
+	# PWA shell — SPA fallback
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+		header {
+			# Helpful for installability; adjust CSP later if you harden.
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+		}
+	}
+}

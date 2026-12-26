@@ -1,0 +1,12 @@
+{
+  "name": "Rhythm & Reflection",
+  "short_name": "R&R",
+  "description": "Plan, reflect, and repeat across day, week, month, year and lifetime horizons.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf8f4",
+  "theme_color": "#6b8f71",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

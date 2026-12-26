@@ -1,0 +1,164 @@
+/* ============================================================================
+   Optional surface patterns — lightweight CSS gradients / SVG data-URIs.
+   Applied via data-pattern on <html>; adapts in dark mode; never blocks text.
+   ========================================================================== */
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.app-shell,
+.auth-screen {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-pattern='dots'] body::before {
+  opacity: 1;
+  background-image: radial-gradient(rgba(var(--shadow-rgb, 47, 42, 36), 0.07) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+:root[data-pattern='lined'] body::before {
+  opacity: 1;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 27px,
+    rgba(var(--shadow-rgb, 47, 42, 36), 0.055) 28px
+  );
+}
+
+:root[data-pattern='graph'] body::before {
+  opacity: 1;
+  background-image:
+    linear-gradient(rgba(var(--shadow-rgb, 47, 42, 36), 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--shadow-rgb, 47, 42, 36), 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+:root[data-pattern='grain'] body::before {
+  opacity: 0.45;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: multiply;
+}
+
+:root[data-pattern='weave'] body::before {
+  opacity: 1;
+  background-image: repeating-linear-gradient(
+    -32deg,
+    transparent,
+    transparent 10px,
+    rgba(var(--shadow-rgb, 47, 42, 36), 0.04) 10px,
+    rgba(var(--shadow-rgb, 47, 42, 36), 0.04) 11px
+  );
+}
+
+/* Dark: softer, cooler overlays so patterns stay whisper-quiet. */
+:root[data-appearance='dark'][data-pattern='dots'] body::before,
+:root[data-scheme='dark'][data-pattern='dots'] body::before {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1.2px);
+}
+
+:root[data-appearance='dark'][data-pattern='lined'] body::before,
+:root[data-scheme='dark'][data-pattern='lined'] body::before {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 27px,
+    rgba(255, 255, 255, 0.045) 28px
+  );
+}
+
+:root[data-appearance='dark'][data-pattern='graph'] body::before,
+:root[data-scheme='dark'][data-pattern='graph'] body::before {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+:root[data-appearance='dark'][data-pattern='grain'] body::before,
+:root[data-scheme='dark'][data-pattern='grain'] body::before {
+  opacity: 0.28;
+  mix-blend-mode: soft-light;
+}
+
+:root[data-appearance='dark'][data-pattern='weave'] body::before,
+:root[data-scheme='dark'][data-pattern='weave'] body::before {
+  background-image: repeating-linear-gradient(
+    -32deg,
+    transparent,
+    transparent 10px,
+    rgba(255, 255, 255, 0.035) 10px,
+    rgba(255, 255, 255, 0.035) 11px
+  );
+}
+
+/* Settings picker previews */
+.pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.pattern-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--bg-softer);
+  text-align: left;
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.pattern-card:hover { transform: translateY(-1px); background: var(--bg-soft); }
+.pattern-card.active { box-shadow: inset 0 0 0 2px var(--accent); background: var(--bg-soft); }
+.pattern-preview {
+  display: block;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pattern-card[data-pattern-preview='dots'] .pattern-preview {
+  background-image: radial-gradient(rgba(var(--shadow-rgb, 47, 42, 36), 0.14) 1px, transparent 1.2px);
+  background-size: 10px 10px;
+}
+.pattern-card[data-pattern-preview='lined'] .pattern-preview {
+  background-image: repeating-linear-gradient(0deg, transparent, transparent 7px, rgba(var(--shadow-rgb, 47, 42, 36), 0.12) 8px);
+}
+.pattern-card[data-pattern-preview='graph'] .pattern-preview {
+  background-image:
+    linear-gradient(rgba(var(--shadow-rgb, 47, 42, 36), 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--shadow-rgb, 47, 42, 36), 0.1) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.pattern-card[data-pattern-preview='grain'] .pattern-preview {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+}
+.pattern-card[data-pattern-preview='weave'] .pattern-preview {
+  background-image: repeating-linear-gradient(-32deg, transparent, transparent 5px, rgba(var(--shadow-rgb, 47, 42, 36), 0.1) 5px, rgba(var(--shadow-rgb, 47, 42, 36), 0.1) 6px);
+}
+.pattern-name { font-size: 13px; font-weight: 650; display: flex; align-items: center; gap: 6px; }
+
+.appearance-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.appearance-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: 999px;
+  background: var(--bg-softer); font-size: 13px; font-weight: 650;
+  box-shadow: inset 0 0 0 1.5px transparent;
+  transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+.appearance-pill:hover { background: var(--bg-soft); }
+.appearance-pill.active {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-soft));
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent);
+}

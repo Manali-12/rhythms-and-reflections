@@ -1,0 +1,12 @@
+node_modules
+dist
+uploads
+.env
+.env.*
+*.md
+.git
+.DS_Store
+coverage
+test
+vitest.config.*
+tsconfig.build.tsbuildinfo

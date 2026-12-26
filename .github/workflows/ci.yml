@@ -1,0 +1,78 @@
+# CI — typecheck, test, build (both packages). Deploy job activates once a host is chosen.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      # ---------- server (NestJS + Prisma) ----------
+      - name: Server — install
+        working-directory: server
+        run: npm ci
+
+      - name: Server — prisma generate
+        working-directory: server
+        run: npx prisma generate
+
+      - name: Server — typecheck
+        working-directory: server
+        run: npx tsc --noEmit
+
+      - name: Server — tests
+        working-directory: server
+        run: npm test -- --run
+
+      - name: Server — build
+        working-directory: server
+        run: npm run build
+
+      # ---------- client (Vite) ----------
+      - name: Client — install
+        working-directory: client
+        run: npm ci
+
+      - name: Client — typecheck
+        working-directory: client
+        run: npx tsc -b
+
+      - name: Client — build
+        working-directory: client
+        run: npm run build
+
+  # ---------------------------------------------------------------------
+  # Deploy — ENABLE AFTER THE HOST IS CHOSEN (see PRODUCTION.md §5).
+  # Shape: backup → migrate → ship, gated behind the `production`
+  # environment (manual approval in GitHub → Settings → Environments).
+  # ---------------------------------------------------------------------
+  # deploy:
+  #   needs: verify
+  #   if: startsWith(github.ref, 'refs/tags/v')
+  #   runs-on: ubuntu-latest
+  #   environment: production   # requires manual approval
+  #   steps:
+  #     - uses: actions/checkout@v5
+  #     - name: Pre-migration backup (pg_dump, kept as an artifact + on the host)
+  #       run: ssh $HOST 'pg_dump "$DATABASE_URL" | gzip > /var/backups/rr-$(date +%F-%H%M).sql.gz'
+  #     - name: Apply migrations (forward-only, additive)
+  #       run: ssh $HOST 'cd /opt/rr && npx prisma migrate deploy'
+  #     - name: Ship new build (previous image kept for rollback)
+  #       run: ssh $HOST 'cd /opt/rr && docker compose up -d --build app'
+  #     - name: Smoke test
+  #       run: curl -fsS https://YOUR-DOMAIN/api/v1/health && curl -fsS https://YOUR-DOMAIN/

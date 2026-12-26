@@ -1,0 +1,26 @@
+# --- dependencies / build output ---
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# --- secrets & local env (real values live only on this machine / the server) ---
+.env
+.env.*
+!.env.example
+!.env.production.example
+!deploy/.env.production.example
+
+# --- production dumps on the host (never commit) ---
+backups/
+
+# --- runtime data ---
+uploads/
+*.log
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+
+# --- legacy scaffold (an earlier iteration of this app; kept on disk, not tracked) ---
+web-app/

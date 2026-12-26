@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#f7f3fe"/>
+      <stop offset="0.5" stop-color="#eae1fb"/>
+      <stop offset="1" stop-color="#ded2f7"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <ellipse cx="960" cy="300" rx="900" ry="260" fill="#f3ecff" opacity="0.7" filter="url(#soft)"/>
+  <g filter="url(#soft)" opacity="0.6">
+    <ellipse cx="420" cy="200" rx="360" ry="70" fill="#ffffff" opacity="0.55"/>
+    <ellipse cx="1500" cy="340" rx="420" ry="76" fill="#ffffff" opacity="0.45"/>
+  </g>
+  <path d="M0 700 C 400 650, 820 740, 1240 690 S 1820 630, 1920 680 L 1920 1080 L 0 1080 Z" fill="#d3c4f2" opacity="0.6" filter="url(#soft)"/>
+  <g stroke="#b9a4ea" stroke-width="7" stroke-linecap="round" opacity="0.55">
+    <path d="M120 1080 L 180 760"/><path d="M260 1080 L 300 800"/><path d="M420 1080 L 440 740"/>
+    <path d="M580 1080 L 610 790"/><path d="M740 1080 L 750 730"/><path d="M900 1080 L 930 780"/>
+    <path d="M1060 1080 L 1070 740"/><path d="M1220 1080 L 1250 790"/><path d="M1380 1080 L 1390 730"/>
+    <path d="M1540 1080 L 1570 780"/><path d="M1700 1080 L 1710 750"/><path d="M1860 1080 L 1880 800"/>
+  </g>
+  <g fill="#9d84dd" opacity="0.6">
+    <ellipse cx="180" cy="760" rx="16" ry="42"/><ellipse cx="300" cy="800" rx="14" ry="36"/>
+    <ellipse cx="440" cy="740" rx="17" ry="46"/><ellipse cx="610" cy="790" rx="15" ry="40"/>
+    <ellipse cx="750" cy="730" rx="17" ry="46"/><ellipse cx="930" cy="780" rx="15" ry="40"/>
+    <ellipse cx="1070" cy="740" rx="17" ry="46"/><ellipse cx="1250" cy="790" rx="15" ry="40"/>
+    <ellipse cx="1390" cy="730" rx="17" ry="46"/><ellipse cx="1570" cy="780" rx="15" ry="40"/>
+    <ellipse cx="1710" cy="750" rx="16" ry="42"/><ellipse cx="1880" cy="800" rx="14" ry="36"/>
+  </g>
+  <g fill="#ffffff" opacity="0.6" filter="url(#soft)">
+    <circle cx="500" cy="480" r="24"/><circle cx="1000" cy="420" r="20"/>
+    <circle cx="1440" cy="520" r="26"/><circle cx="760" cy="560" r="18"/>
+  </g>
+</svg>

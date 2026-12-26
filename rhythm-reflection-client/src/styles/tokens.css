@@ -1,0 +1,213 @@
+/* ============================================================================
+   R&R design tokens — the single source of truth for the v2 visual language.
+   Loaded BEFORE index.css (main.tsx) so component rules can consume them.
+
+   Layers:
+     1. tokens.css  — this file: type, spacing, radius, shadow, motion, accents
+     2. index.css   — component styles (existing palette :root lives there)
+     3. dark.css    — designed dark palette, loaded LAST so it wins the cascade
+   ========================================================================== */
+
+:root {
+  /* ---------- typography ---------- */
+  --font-display: "Fredoka", "Avenir Next", "Segoe UI", sans-serif;
+  --font-body: "Inter", "Avenir Next", "Segoe UI", sans-serif;
+  --fs-display: clamp(28px, 3vw, 32px); /* hero greeting / date — 28–32px */
+  --fs-clock: 42px; /* live clock — 40–44px, weight 500, tabular */
+  --fs-h1: 30px;
+  --fs-h2: 20px;
+  --fs-h3: 16px;
+  --fs-card-title: 14.5px; /* card titles — 14–15px, weight 600 */
+  --fs-body: 14px; /* body / journal prompts — 14px, 1.55 */
+  --fs-small: 13px;
+  --fs-hint: 12px; /* micro-labels / hints — min 12px */
+  --fs-xs: 11.5px;
+
+  /* ---------- spacing scale (8px rhythm; 4px base kept for fine steps) ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px; /* card grid gap */
+  --sp-5: 20px; /* card internal padding */
+  --sp-6: 24px; /* section gap / outer page padding unit */
+  --sp-7: 32px;
+  --sp-8: 40px;
+  --sp-page: 28px; /* outer page padding */
+  --sp-gap: 16px; /* card grid gap */
+  --sp-section: 24px; /* section gap (hero → middle → trackers) */
+  --sp-card: 20px; /* card internal padding, every card */
+
+  /* ---------- radius: bento cards live at 20–28px ---------- */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  /* ---------- layered soft shadows (warm-tinted, never harsh) ---------- */
+  --shadow-1: 0 1px 2px rgba(47, 42, 36, 0.05), 0 2px 6px rgba(47, 42, 36, 0.05);
+  --shadow-2: 0 2px 4px rgba(47, 42, 36, 0.05), 0 10px 24px rgba(47, 42, 36, 0.08);
+  --shadow-3: 0 4px 10px rgba(47, 42, 36, 0.06), 0 20px 48px rgba(47, 42, 36, 0.12);
+  --shadow-pop: 0 6px 16px rgba(47, 42, 36, 0.10), 0 24px 60px rgba(47, 42, 36, 0.16);
+
+  /* ---------- motion timings ---------- */
+  --dur-fast: 140ms;
+  --dur: 240ms;
+  --dur-slow: 420ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+
+  /* ---------- calm/punchy motion (overridden per data-mode below) ---------- */
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1); /* silky, zero bounce */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* snappy spring */
+  --dur-fill: 450ms; /* progress-fill transitions */
+  --dur-soft: 420ms; /* general micro-interactions */
+  --dur-tab: 180ms; /* tab content switch */
+  --dur-side: 240ms; /* sidebar expand / collapse */
+  --ease-side: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---------- interface style: calm (default) vs punchy (data-mode) ---------- */
+  /* Canvas + card surface for the light modes. dark.css re-derives these for
+     the dark palette (it loads last, so it wins the cascade), and the mood
+     themes keep driving ink/accent/sidebar colours + their SVG scene. */
+  --bg: #f8f9f7; /* canvas — soft warm off-white, no washes */
+  --card-bg: #ffffff; /* cards — pure white */
+  --card-line: #eaece8; /* hairline card border */
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); /* whisper elevation */
+  --card-shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.06);
+  --card-strip: transparent; /* punchy: top accent strip on trackers */
+  --fill-a: #7e9a82; /* progress fill 1 — muted sage (calm) */
+  --fill-b: #93a9c4; /* progress fill 2 — dusty sky (calm) */
+  --fill-c: #c08a72; /* progress fill 3 — soft terracotta (calm) */
+  --fill-d: #a29bc0; /* progress fill 4 — muted lavender (calm) */
+  --ink-card: #1f2937; /* card titles */
+  --ink-hint: #64748b; /* micro-labels / hints */
+
+  /* ---------- section accents (used by nav chips, kickers, charts, empties) ---------- */
+  --acc-today: #4a9fe0; /* sky blue … */
+  --acc-today-2: #f2a07b; /* … + peach */
+  --acc-plans: #e8735a; /* coral */
+  --acc-health: #3eb89f; /* mint / teal */
+  --acc-money: #d9a441; /* amber (token kept for completeness) */
+  --acc-home: #d4799b; /* rose (token kept for completeness) */
+  --acc-library: #8b6fd6; /* violet */
+  --acc-journal: #d478b8; /* pink / lilac */
+
+  /* ---------- semantic inks & surfaces (dark.css redefines these) ---------- */
+  --ink-2: #4a453f; /* secondary text */
+  --ink-3: #7d766b; /* tertiary text */
+  --ink-4: #a39a8d; /* faint / placeholder text */
+  --line-2: #ddd5c8; /* stronger divider */
+  --chip-bg: rgba(47, 42, 36, 0.06); /* tinted icon-chip fill */
+  --track: #d9d2c5; /* switch track */
+  --shadow-rgb: 47, 42, 36; /* rgba(var(--shadow-rgb), a) — flips in dark */
+
+  /* ---------- semantic text colours (dark.css lifts them for dark) ---------- */
+  --ok-ink: #2f7a52;
+  --warn-ink: #7a5b17;
+  --link: #2563eb;
+
+  /* ---------- per-category tints (day timeline rows) ---------- */
+  --cat-productive: #e9f2ea;
+  --cat-rest: #e7eef7;
+  --cat-neutral: #fbf1de;
+  --cat-waste: #f8e6e3;
+
+  /* ---------- week calendar event categories (calm: muted, punchy: bright) ---------- */
+  --ev-productive: #5f8a68;
+  --ev-rest: #5c7fa8;
+  --ev-neutral: #a98336;
+  --ev-waste: #b06056;
+
+  /* ---------- paper textures (dotted / grid) ---------- */
+  --texture-dots: radial-gradient(rgba(var(--shadow-rgb), 0.055) 1px, transparent 1.2px);
+  --texture-grid: linear-gradient(rgba(var(--shadow-rgb), 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--shadow-rgb), 0.045) 1px, transparent 1px);
+
+  /* ---------- section accent shortcuts (page wrappers set --section-accent) ---------- */
+  --section-accent: var(--accent);
+}
+
+/* ==========================================================================
+   Interface style — data-mode="calm" (default) | "punchy" on <html>.
+   Pre-painted in main.tsx from localStorage `rr-ui-mode`; the compact
+   TopBar switcher flips it. Specificity (0,2,0) beats the mood themes'
+   bare [data-theme] selectors, and dark.css (loaded last) re-derives the
+   dark palette on top of whichever style is active.
+   ========================================================================== */
+:root[data-mode='calm'] {
+  /* flat, wash-free canvas (supersedes the mood theme's tinted gradient;
+     its SVG scene + accent colours still apply) */
+  --bg: #f8f9f7;
+  /* silkier motion, zero bounce */
+  --dur-fill: 450ms;
+  --dur-soft: 420ms;
+  --ease-fill: var(--ease-silk);
+  --ev-productive: #5f8a68;
+  --ev-rest: #5c7fa8;
+  --ev-neutral: #a98336;
+  --ev-waste: #b06056;
+}
+
+:root[data-mode='punchy'] {
+  /* canvas: soft sage/peach ambient tint (no heavy washes elsewhere) */
+  --bg:
+    radial-gradient(1000px 480px at 85% -10%, rgba(251, 146, 60, 0.14), transparent 60%),
+    radial-gradient(900px 520px at -8% 35%, rgba(16, 185, 129, 0.12), transparent 62%),
+    linear-gradient(165deg, #f4f8f1 0%, #fdf3ec 100%);
+  /* crisp cards with a slightly deeper elevation */
+  --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --card-shadow-hover: 0 8px 22px rgba(15, 23, 42, 0.1);
+  --card-strip: linear-gradient(90deg, var(--fill-a), var(--fill-b), var(--fill-d));
+  /* brighter progress fills */
+  --fill-a: #10b981; /* emerald */
+  --fill-b: #3b82f6; /* cobalt */
+  --fill-c: #fb7185; /* coral */
+  --fill-d: #f59e0b; /* amber */
+  /* snappier spring physics */
+  --dur-fill: 300ms;
+  --dur-soft: 280ms;
+  --ease-fill: var(--ease-pop);
+  --ev-productive: #10b981;
+  --ev-rest: #3b82f6;
+  --ev-neutral: #f59e0b;
+  --ev-waste: #fb7185;
+}
+
+/* Chunky, friendly display type for headings, big numbers and greetings. */
+h1, h2, h3, .page-title, .page-kicker, .hero-title, .hero-clock, .panel-title,
+.brand-mark, .stat-value, .greeting-big {
+  font-family: var(--font-display);
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+
+/* Numerals that never jitter: live clock, counters, goals, hour labels. */
+.tab-nums,
+.sky-clock,
+.cw-goal,
+.cw-ring-label,
+.hour-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Reduced motion — kill animation/transition movement everywhere (CSS layer;
+   motion/react is covered globally by <MotionConfig reducedMotion="user">).
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

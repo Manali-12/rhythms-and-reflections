@@ -1,0 +1,77 @@
+# Production stack for a single AWS EC2 / Lightsail box (Free Tier friendly).
+# Usage (from repo root, on the server):
+#   cp deploy/.env.production.example .env.production
+#   # edit .env.production
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Local Postgres for everyday dev stays in docker-compose.yml (unchanged).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rr}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: ${POSTGRES_DB:-rhythm_reflection}
+    volumes:
+      - rr_prod_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - rr
+
+  api:
+    build:
+      context: ./rhythm-reflection-server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-rr}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-rhythm_reflection}?schema=public
+      CORS_ORIGIN: ${CORS_ORIGIN:?Set CORS_ORIGIN in .env.production}
+      UPLOAD_DIR: uploads
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?Set AUTH_JWT_SECRET}
+    volumes:
+      - rr_prod_uploads:/app/uploads
+    networks:
+      - rr
+
+  caddy:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.caddy
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env.production}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - rr_prod_caddy_data:/data
+      - rr_prod_caddy_config:/config
+    networks:
+      - rr
+
+volumes:
+  rr_prod_pg:
+  rr_prod_uploads:
+  rr_prod_caddy_data:
+  rr_prod_caddy_config:
+
+networks:
+  rr:
+    driver: bridge

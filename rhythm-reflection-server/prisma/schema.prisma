@@ -1,0 +1,455 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PageType {
+  HORIZON
+  CUSTOM
+}
+
+enum Horizon {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+  LIFETIME
+}
+
+enum TaskStatus {
+  PLANNED
+  PENDING
+  DONE
+  DROPPED
+}
+
+enum GoalStatus {
+  PLANNED
+  IN_PROGRESS
+  DONE
+  DROPPED
+}
+
+enum HabitType {
+  CHECKBOX
+  NUMERIC
+}
+
+// A user-created library (Month → Library → “+ New library”): free-form
+// collections with text and/or photo entries. Built-ins (Books, Photo
+// memories) keep their own tables; custom libraries live here.
+enum LibraryKind {
+  TEXT
+  PHOTO
+  BOTH
+}
+
+enum BookStatus {
+  TO_READ
+  READING
+  DONE
+}
+
+enum AssetKind {
+  IMAGE
+}
+
+enum MilestoneStatus {
+  PLANNED
+  IN_PROGRESS
+  DONE
+}
+
+enum TimeBlockKind {
+  PLANNED
+  ACTUAL
+}
+
+enum TimeBlockCategory {
+  PRODUCTIVE
+  NEUTRAL
+  REST
+  WASTE
+}
+
+model Workspace {
+  id           String        @id @default(cuid())
+  name         String
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  pages        Page[]
+  dailyEntries DailyEntry[]
+  goals        Goal[]
+  tasks        Task[]
+  habits       Habit[]
+  books        Book[]
+  assets       Asset[]
+  libraries    Library[]
+  libraryEntries LibraryEntry[]
+  milestones   Milestone[]
+  timeBlocks   TimeBlock[]
+  weeklyReviews WeeklyReview[]
+  monthlyReviews MonthlyReview[]
+  yearlyReviews YearlyReview[]
+  settings      Setting[]
+  user          User?
+
+  @@map("workspaces")
+}
+
+// One Google account = one user = one workspace (multi-user isolation).
+// The FIRST user to sign in adopts the seeded `default-workspace`
+// (existing single-user data); every later login gets a fresh workspace.
+model User {
+  id          String    @id @default(cuid())
+  googleSub   String    @unique @map("google_sub")
+  email       String
+  name        String?
+  picture     String?
+  workspaceId String    @unique @map("workspace_id")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Page {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  type        PageType
+  horizon     Horizon?
+  periodStart DateTime? @map("period_start") @db.Date
+  periodEnd   DateTime? @map("period_end") @db.Date
+  title       String
+  icon        String?
+  parentId    String?   @map("parent_id")
+  parent      Page?     @relation("PageChildren", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Page[]    @relation("PageChildren")
+  sortOrder   Int       @default(0) @map("sort_order")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  blocks      Block[]
+
+  @@index([workspaceId, horizon, periodStart])
+  @@map("pages")
+}
+
+model Block {
+  id            String   @id @default(cuid())
+  pageId        String   @map("page_id")
+  page          Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  parentBlockId String?  @map("parent_block_id")
+  parentBlock   Block?   @relation("BlockChildren", fields: [parentBlockId], references: [id], onDelete: Cascade)
+  children      Block[]  @relation("BlockChildren")
+  type          String
+  props         Json     @default("{}")
+  entityType    String?  @map("entity_type")
+  entityId      String?  @map("entity_id")
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([pageId, sortOrder])
+  @@map("blocks")
+}
+
+model DailyEntry {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  entryDate   DateTime  @map("entry_date") @db.Date
+  memory      String    @default("")
+  learned     String    @default("")
+  mood        String?
+  moodNote    String?   @map("mood_note")
+  highlights  Json      @default("[]")
+  /// Dashboard widget counters for the day, e.g. {"water":5,"steps":7000}.
+  counters    Json      @default("{}")
+  /// 📸 Photo of the day: compressed data-URL (base64 JPEG) so it rides along
+  /// in the JSON Drive backup; plus its caption, emoji and feeling.
+  photo          String?
+  photoCaption   String?   @map("photo_caption")
+  photoEmoji     String?   @map("photo_emoji")
+  photoFeeling   String?   @map("photo_feeling")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@unique([workspaceId, entryDate])
+  @@index([workspaceId, entryDate])
+  @@map("daily_entries")
+}
+
+model Goal {
+  id           String     @id @default(cuid())
+  workspaceId  String     @map("workspace_id")
+  workspace    Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title        String
+  horizon      Horizon
+  periodStart  DateTime?  @map("period_start") @db.Date
+  periodEnd    DateTime?  @map("period_end") @db.Date
+  status       GoalStatus @default(PLANNED)
+  parentGoalId String?    @map("parent_goal_id")
+  parentGoal   Goal?      @relation("GoalChildren", fields: [parentGoalId], references: [id], onDelete: SetNull)
+  children     Goal[]     @relation("GoalChildren")
+  notes        String     @default("")
+  sortOrder    Int        @default(0) @map("sort_order")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  tasks        Task[]
+
+  @@index([workspaceId, horizon, periodStart])
+  @@map("goals")
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  workspaceId String     @map("workspace_id")
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title       String
+  status      TaskStatus @default(PLANNED)
+  horizon     Horizon
+  periodStart DateTime?  @map("period_start") @db.Date
+  dueDate     DateTime?  @map("due_date") @db.Date
+  goalId      String?    @map("goal_id")
+  goal        Goal?      @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  notes       String     @default("")
+  isPriority  Boolean    @default(false) @map("is_priority")
+  sortOrder   Int        @default(0) @map("sort_order")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@index([workspaceId, horizon, periodStart])
+  @@map("tasks")
+}
+
+model Habit {
+  id           String     @id @default(cuid())
+  workspaceId  String     @map("workspace_id")
+  workspace    Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name         String
+  type         HabitType  @default(CHECKBOX)
+  targetValue  Float?     @map("target_value")
+  unit         String?
+  scheduleDays Json       @default("[0,1,2,3,4,5,6]") @map("schedule_days")
+  color        String?
+  // Dashboard widget id ('water'|'steps'|'study'|'meds'|'chores'|'jobs') this
+  // habit mirrors — NULL = not linked; both directions sync in the services.
+  counterKey   String?    @map("counter_key")
+  isActive     Boolean    @default(true) @map("is_active")
+  sortOrder    Int        @default(0) @map("sort_order")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  logs         HabitLog[]
+
+  @@index([workspaceId, isActive])
+  @@map("habits")
+}
+
+model HabitLog {
+  id           String   @id @default(cuid())
+  habitId      String   @map("habit_id")
+  habit        Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  logDate      DateTime @map("log_date") @db.Date
+  valueNumeric Float?   @map("value_numeric")
+  isDone       Boolean  @default(false) @map("is_done")
+  note         String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@unique([habitId, logDate])
+  @@index([habitId, logDate])
+  @@map("habit_logs")
+}
+
+model Book {
+  id              String     @id @default(cuid())
+  workspaceId     String     @map("workspace_id")
+  workspace       Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title           String
+  author          String     @default("")
+  status          BookStatus @default(TO_READ)
+  progressTotal   Int?       @map("progress_total")
+  progressCurrent Int?       @map("progress_current")
+  notes           String     @default("")
+  coverAssetId    String?    @map("cover_asset_id")
+  /// 1–5 stars
+  rating          Int?       @map("rating")
+  startedAt       DateTime?  @map("started_at")
+  finishedAt      DateTime?  @map("finished_at")
+  /// Hex colour of the book's spine
+  spineColor      String     @default("#6f9fd8") @map("spine_color")
+  /// Hex colour of the book's cover face
+  coverColor      String     @default("#efe7d8") @map("cover_color")
+  /// Newline-separated favourite quotes
+  quotes          String     @default("") @map("quotes")
+  /// Newline-separated key takeaways
+  takeaways       String     @default("") @map("takeaways")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  @@index([workspaceId, status])
+  @@map("books")
+}
+
+// User-created library (Month → Library → “+ New library”).
+model Library {
+  id          String        @id @default(cuid())
+  workspaceId String        @map("workspace_id")
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name        String
+  emoji       String        @default("📁")
+  kind        LibraryKind   @default(TEXT)
+  sortOrder   Int           @default(0) @map("sort_order")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  entries     LibraryEntry[]
+
+  @@index([workspaceId])
+  @@map("libraries")
+}
+
+// One entry inside a custom library. `photo` is a compressed data-URL (same
+// approach as photo-of-the-day) so it rides the JSON/Drive backup for free.
+model LibraryEntry {
+  id          String   @id @default(cuid())
+  workspaceId String   @map("workspace_id")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  libraryId   String   @map("library_id")
+  library     Library  @relation(fields: [libraryId], references: [id], onDelete: Cascade)
+  title       String   @default("")
+  text        String   @default("")
+  photo       String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([workspaceId, libraryId])
+  @@map("library_entries")
+}
+
+model Asset {
+  id            String    @id @default(cuid())
+  workspaceId   String    @map("workspace_id")
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  kind          AssetKind @default(IMAGE)
+  fileName      String    @map("file_name")
+  storagePath   String    @map("storage_path")
+  mimeType      String    @map("mime_type")
+  sizeBytes     Int       @map("size_bytes")
+  captionMemory String    @default("") @map("caption_memory")
+  capturedDate  DateTime? @map("captured_date") @db.Date
+  monthRef      String?   @map("month_ref")
+  tags          Json      @default("[]")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([workspaceId, monthRef])
+  @@map("assets")
+}
+
+model Milestone {
+  id            String          @id @default(cuid())
+  workspaceId   String          @map("workspace_id")
+  workspace     Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  title         String
+  category      String          @default("personal")
+  horizon       Horizon
+  periodDate    DateTime?       @map("period_date") @db.Date
+  targetValue   Float?          @map("target_value")
+  progressValue Float?          @map("progress_value")
+  unit          String?
+  status        MilestoneStatus @default(PLANNED)
+  color         String?
+  notes         String          @default("")
+  sortOrder     Int             @default(0) @map("sort_order")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  @@index([workspaceId, horizon, periodDate])
+  @@map("milestones")
+}
+
+model TimeBlock {
+  id          String            @id @default(cuid())
+  workspaceId String            @map("workspace_id")
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  entryDate   DateTime          @map("entry_date") @db.Date
+  kind        TimeBlockKind     @default(PLANNED)
+  startTime   String            @map("start_time")
+  endTime     String?           @map("end_time")
+  title       String
+  category    TimeBlockCategory @default(PRODUCTIVE)
+  notes       String            @default("")
+  sortOrder   Int               @default(0) @map("sort_order")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  @@index([workspaceId, entryDate, kind])
+  @@map("time_blocks")
+}
+
+model WeeklyReview {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  weekStart   DateTime  @map("week_start") @db.Date
+  focus       String    @default("")
+  wins        String    @default("")
+  lessons     String    @default("")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@unique([workspaceId, weekStart])
+  @@index([workspaceId, weekStart])
+  @@map("weekly_reviews")
+}
+
+model MonthlyReview {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  month       String
+  focus       String    @default("")
+  wins        Json      @default("[]")
+  lessons     Json      @default("[]")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@unique([workspaceId, month])
+  @@map("monthly_reviews")
+}
+
+model YearlyReview {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  year        String
+  theme       String    @default("")
+  topGoal     String    @default("") @map("top_goal")
+  quarters    Json      @default("[\"\", \"\", \"\", \"\"]")
+  wins        Json      @default("[]")
+  lessons     Json      @default("[]")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@unique([workspaceId, year])
+  @@map("yearly_reviews")
+}
+
+model Setting {
+  id          String    @id @default(cuid())
+  workspaceId String    @map("workspace_id")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  key         String
+  value       Json
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@unique([workspaceId, key])
+  @@map("settings")
+}

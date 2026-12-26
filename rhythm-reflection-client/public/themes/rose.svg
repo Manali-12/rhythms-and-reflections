@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#fff2f6"/>
+      <stop offset="0.5" stop-color="#ffe3ec"/>
+      <stop offset="1" stop-color="#ffd2e0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+    <filter id="softer" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="52"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <g filter="url(#softer)" opacity="0.75">
+    <ellipse cx="520" cy="360" rx="430" ry="330" fill="#ffdfe9" opacity="0.8"/>
+    <ellipse cx="1420" cy="260" rx="470" ry="350" fill="#ffe9f0" opacity="0.75"/>
+    <ellipse cx="1040" cy="820" rx="560" ry="380" fill="#ffd0e0" opacity="0.7"/>
+  </g>
+  <g filter="url(#soft)" opacity="0.65">
+    <path d="M300 520 C 380 300, 700 280, 760 470 C 820 660, 560 760, 420 700 C 300 650, 250 610, 300 520 Z" fill="#ffc9da"/>
+    <path d="M1180 420 C 1300 240, 1640 300, 1640 500 C 1640 700, 1360 760, 1240 660 C 1140 580, 1110 500, 1180 420 Z" fill="#ffd7e4"/>
+    <path d="M760 860 C 860 700, 1180 720, 1200 900 C 1220 1060, 940 1120, 820 1030 C 730 960, 710 930, 760 860 Z" fill="#ffc4d6"/>
+  </g>
+  <g fill="#ffffff" opacity="0.55" filter="url(#soft)">
+    <ellipse cx="860" cy="300" rx="300" ry="90"/>
+    <ellipse cx="1620" cy="740" rx="320" ry="100"/>
+    <ellipse cx="240" cy="880" rx="280" ry="90"/>
+  </g>
+  <g fill="#ffffff" opacity="0.65">
+    <circle cx="620" cy="220" r="6"/><circle cx="1180" cy="180" r="5"/>
+    <circle cx="1540" cy="480" r="6"/><circle cx="420" cy="640" r="5"/>
+    <circle cx="960" cy="560" r="6"/><circle cx="1760" cy="340" r="5"/>
+  </g>
+</svg>

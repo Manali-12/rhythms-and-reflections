@@ -1,0 +1,158 @@
+/* ============================================================================
+   Dark mode — a DESIGNED palette (deep warm charcoal / slate), not an inversion.
+   Loaded last (main.tsx) so it wins the cascade over index.css and the mood
+   themes; moods still tint the dark surfaces so picking a mood matters.
+
+   Canonical: data-appearance="dark" on <html>. data-scheme is kept as an alias
+   for older selectors. Persisted as localStorage `rr-mode`, pre-painted in
+   main.tsx (respects prefers-color-scheme on first load) — no flash.
+   ========================================================================== */
+
+:root[data-appearance='dark'],
+:root[data-scheme='dark'] {
+  /* base: deep warm charcoal / slate — never pure #000 */
+  --bg: linear-gradient(165deg, #1a1816 0%, #1f1d1b 45%, #252220 100%);
+  --bg-image: none; /* light SVG scenes would clash; the gradient carries it */
+  --bg-panel: rgba(42, 39, 36, 0.88);
+  --bg-sidebar: rgba(32, 30, 28, 0.78);
+  --bg-topbar: rgba(26, 24, 22, 0.9);
+  --bg-soft: #2e2b28;
+  --bg-softer: #353230;
+
+  --ink: #f4f1ec;
+  --ink-2: #d2cdc4;
+  --muted: #a39c91;
+  --ink-3: #8a8378;
+  --ink-4: #6f695f;
+  --line: rgba(255, 255, 255, 0.085);
+  --line-2: rgba(255, 255, 255, 0.16);
+
+  --accent: #93b8f0;
+  --accent-soft: rgba(147, 184, 240, 0.18);
+  --danger: #ef9a9a;
+  --positive: #7fd3a4;
+  --warning: #f0cd7f;
+
+  --chip-bg: rgba(255, 255, 255, 0.075);
+  --track: #3b3450;
+
+  --ok-ink: #7fd3a4;
+  --warn-ink: #f0cd7f;
+  --link: #8ab4ff;
+
+  /* shadows go deeper / warmer charcoal instead of harsh black */
+  --shadow-rgb: 10, 8, 6;
+  --shadow: 0 1px 2px rgba(10, 8, 6, 0.4), 0 12px 34px rgba(10, 8, 6, 0.48);
+  --shadow-hover: 0 2px 4px rgba(10, 8, 6, 0.45), 0 18px 46px rgba(10, 8, 6, 0.55);
+  --shadow-1: 0 1px 2px rgba(10, 8, 6, 0.4), 0 2px 8px rgba(10, 8, 6, 0.4);
+  --shadow-2: 0 2px 4px rgba(10, 8, 6, 0.4), 0 12px 28px rgba(10, 8, 6, 0.48);
+  --shadow-3: 0 4px 10px rgba(10, 8, 6, 0.45), 0 24px 56px rgba(10, 8, 6, 0.55);
+  --shadow-pop: 0 6px 16px rgba(10, 8, 6, 0.5), 0 28px 68px rgba(10, 8, 6, 0.62);
+
+  /* timeline category tints, remixed for a dark card */
+  --cat-productive: #23372b;
+  --cat-rest: #22304a;
+  --cat-neutral: #3a3122;
+  --cat-waste: #3d2626;
+
+  --ev-productive: #6cc49b;
+  --ev-rest: #7aacf2;
+  --ev-neutral: #dfb868;
+  --ev-waste: #ef928c;
+
+  --texture-dots: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1.2px);
+  --texture-grid: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+
+  /* calm/punchy card system, re-derived for night (this block loads last,
+     so it wins over tokens.css for whichever data-mode is active) */
+  --card-bg: #2e2b28;
+  --card-line: rgba(255, 255, 255, 0.09);
+  --card-shadow: 0 1px 2px rgba(10, 8, 6, 0.4);
+  --card-shadow-hover: 0 2px 8px rgba(10, 8, 6, 0.45);
+  --card-strip: transparent;
+  --fill-a: #34d399; /* emerald */
+  --fill-b: #60a5fa; /* sky */
+  --fill-c: #fb8b7a; /* terracotta → coral-lifted */
+  --fill-d: #b9a5ef; /* lavender */
+  --ink-card: #f4f1ec;
+  --ink-hint: #a39c91;
+}
+
+/* Mood identity survives the dark: each mood keeps its hue, lifted for dark. */
+:root[data-appearance='dark'][data-theme='cream'],
+:root[data-scheme='dark'][data-theme='cream'] {
+  --accent: #9cc4a4;
+  --accent-soft: rgba(156, 196, 164, 0.18);
+}
+:root[data-appearance='dark'][data-theme='dawn'],
+:root[data-scheme='dark'][data-theme='dawn'] {
+  --accent: #f0a184;
+  --accent-soft: rgba(240, 161, 132, 0.18);
+}
+:root[data-appearance='dark'][data-theme='ocean'],
+:root[data-scheme='dark'][data-theme='ocean'] {
+  --accent: #79b4ea;
+  --accent-soft: rgba(121, 180, 234, 0.18);
+}
+:root[data-appearance='dark'][data-theme='forest'],
+:root[data-scheme='dark'][data-theme='forest'] {
+  --accent: #86c494;
+  --accent-soft: rgba(134, 196, 148, 0.18);
+}
+:root[data-appearance='dark'][data-theme='lavender'],
+:root[data-scheme='dark'][data-theme='lavender'] {
+  --accent: #ab9ceb;
+  --accent-soft: rgba(171, 156, 235, 0.18);
+}
+:root[data-appearance='dark'][data-theme='rose'],
+:root[data-scheme='dark'][data-theme='rose'] {
+  --accent: #eb96b4;
+  --accent-soft: rgba(235, 150, 180, 0.18);
+}
+:root[data-appearance='dark'][data-theme='warm-paper'],
+:root[data-scheme='dark'][data-theme='warm-paper'] {
+  --accent: #d4b896;
+  --accent-soft: rgba(212, 184, 150, 0.18);
+}
+:root[data-appearance='dark'][data-theme='matcha'],
+:root[data-scheme='dark'][data-theme='matcha'] {
+  --accent: #9bbb7a;
+  --accent-soft: rgba(155, 187, 122, 0.18);
+}
+:root[data-appearance='dark'][data-theme='dusk'],
+:root[data-scheme='dark'][data-theme='dusk'] {
+  --accent: #c4a0c8;
+  --accent-soft: rgba(196, 160, 200, 0.18);
+}
+:root[data-appearance='dark'][data-theme='slate'],
+:root[data-scheme='dark'][data-theme='slate'] {
+  --accent: #8eacbf;
+  --accent-soft: rgba(142, 172, 191, 0.18);
+}
+:root[data-appearance='dark'][data-theme='terracotta'],
+:root[data-scheme='dark'][data-theme='terracotta'] {
+  --accent: #e09a78;
+  --accent-soft: rgba(224, 154, 120, 0.18);
+}
+:root[data-appearance='dark'][data-theme='cloud'],
+:root[data-scheme='dark'][data-theme='cloud'] {
+  --accent: #9db4d0;
+  --accent-soft: rgba(157, 180, 208, 0.18);
+}
+
+/* Night + punchy: brighter fills and a deeper elevation. Highest
+   specificity in the cascade — the final word for this combination. */
+:root[data-appearance='dark'][data-mode='punchy'],
+:root[data-scheme='dark'][data-mode='punchy'] {
+  --card-shadow: 0 4px 14px rgba(10, 8, 6, 0.45);
+  --card-shadow-hover: 0 8px 22px rgba(10, 8, 6, 0.55);
+  --fill-a: #34d399;
+  --fill-b: #60a5fa;
+  --fill-c: #fb7185;
+  --fill-d: #fbbf24;
+  --ev-productive: #34d399;
+  --ev-rest: #60a5fa;
+  --ev-neutral: #fbbf24;
+  --ev-waste: #fb7185;
+}
