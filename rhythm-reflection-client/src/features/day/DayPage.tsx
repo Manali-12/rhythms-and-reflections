@@ -589,7 +589,7 @@ export function DayPage() {
     }, 450);
   };
 
-  const toggleTask = (task: Task) => {
+  const toggleTask = (task: HubTask) => {
     const next: TaskStatus = task.status === 'DONE' ? 'PLANNED' : 'DONE';
     setItems((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: next } : t)));
     patchTask.mutate({ id: task.id, patch: { status: next } });
